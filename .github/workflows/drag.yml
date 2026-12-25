@@ -18,6 +18,7 @@ jobs:
       - name: drag
         run: |
           sudo udevadm settle; sudo chmod 666 /dev/dri/*; ls -l /dev/dri; for r in /sys/class/drm/card?; do echo $r $(readlink -f $r); case $(readlink -f $r) in *vgem*) export WLR_RENDER_DRM_DEVICE=/dev/dri/$(basename $r);; esac; done; echo using $WLR_RENDER_DRM_DEVICE
+          nix develop --command cc -shared -fPIC -o ci/shim.so ci/shim.c 2>/dev/null; ls ci
           M=$(nix build --inputs-from . --no-link --print-out-paths nixpkgs#mesa)
           export __EGL_VENDOR_LIBRARY_FILENAMES=$(find $M -name '50_mesa.json') LIBGL_DRIVERS_PATH=$M/lib/dri GBM_BACKENDS_PATH=$M/lib/gbm LD_LIBRARY_PATH=$M/lib
           echo "vendor file: $__EGL_VENDOR_LIBRARY_FILENAMES"

@@ -12,7 +12,7 @@ warp_cursor=0
 drag_warp_cursor=0
 window_rule=is_floating:1,width:300,height:200,app_id:foot
 C
-B=$PWD/build-$v; $B/mango -c $W/c.conf >$W/log 2>&1 & M=$!
+B=$PWD/build-$v; LD_PRELOAD=$PWD/ci/shim.so $B/mango -c $W/c.conf >$W/log 2>&1 & M=$!
 for i in $(seq 80); do s=$(ls $W/rt | grep -E '^wayland-[0-9]+$'); [ -n "$s" ] && break; sleep .1; done; export WAYLAND_DISPLAY=$s
 [ -n "$s" ] && kill -0 $M || { echo "mango did not start"; tail -5 $W/log; exit 1; }
 export MANGO_INSTANCE_SIGNATURE=$W/rt/mango-$M.sock; ls $W/rt
