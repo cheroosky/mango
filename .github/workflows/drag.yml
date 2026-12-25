@@ -17,8 +17,10 @@ jobs:
           nix develop --command bash -c 'meson setup build-new -Dxwayland=disabled && ninja -C build-new && git checkout 726a407768458af50c4f9c7e0c546375ac0574f0 -- src include && meson setup build-old -Dxwayland=disabled && ninja -C build-old' 2>&1 | tail -5
       - name: drag
         run: |
-          M=$(nix build --no-link --print-out-paths nixpkgs#mesa); export __EGL_VENDOR_LIBRARY_FILENAMES=$M/share/glvnd/egl_vendor.d/50_mesa.json LIBGL_DRIVERS_PATH=$M/lib/dri GBM_BACKENDS_PATH=$M/lib/gbm
-          nix shell nixpkgs#foot nixpkgs#grim nixpkgs#wlrctl --command bash -c 'for a in 0 1; do for v in old new; do bash ci/run.sh $v $a; done; done'
+          M=$(nix build --inputs-from . --no-link --print-out-paths nixpkgs#mesa)
+          export __EGL_VENDOR_LIBRARY_FILENAMES=$(find $M -name '50_mesa.json') LIBGL_DRIVERS_PATH=$M/lib/dri GBM_BACKENDS_PATH=$M/lib/gbm LD_LIBRARY_PATH=$M/lib
+          echo "vendor file: $__EGL_VENDOR_LIBRARY_FILENAMES"
+          nix shell --inputs-from . nixpkgs#foot nixpkgs#grim nixpkgs#wlrctl --command bash -c 'for a in 0 1; do for v in old new; do bash ci/run.sh $v $a || exit 1; done; done'
           nix shell --impure --expr '(builtins.getFlake "nixpkgs").legacyPackages.x86_64-linux.python3.withPackages (p: [p.pillow])' --command python3 ci/look.py
           tail -n 4 out/*/log; head -c 1500 out/new-anim0/info
       - uses: actions/upload-artifact@v4
