@@ -17,7 +17,7 @@ for i in $(seq 80); do s=$(ls $W/rt | grep -E '^wayland-[0-9]+$'); [ -n "$s" ] &
 [ -n "$s" ] && kill -0 $M || { echo "mango did not start"; tail -5 $W/log; exit 1; }
 export MANGO_INSTANCE_SIGNATURE=$W/rt/mango-$M.sock; ls $W/rt
 foot sh -c 'sleep 90' >$W/foot.log 2>&1 & F=$!; sleep 3
-grim $W/1-start.png; $B/mmsg get all-clients > $W/info 2>&1
+grim $W/1-start.png || { tail -5 $W/log; exit 1; }; $B/mmsg get all-clients > $W/info 2>&1
 wlrctl pointer move -5000 -5000; wlrctl pointer move 640 360; sleep .5; $B/mmsg dispatch moveresize,curmove; sleep .3
 for i in 1 2 3; do wlrctl pointer move 60 0; sleep .1; done; sleep 1; grim $W/2-drag-same-screen.png
 for i in $(seq 12); do wlrctl pointer move 80 0; sleep .1; done; sleep 1.5; grim $W/3-drag-other-screen.png

@@ -17,7 +17,7 @@ jobs:
           nix develop --command bash -c 'meson setup build-new -Dxwayland=disabled && ninja -C build-new && git checkout 726a407768458af50c4f9c7e0c546375ac0574f0 -- src include && meson setup build-old -Dxwayland=disabled && ninja -C build-old' 2>&1 | tail -5
       - name: drag
         run: |
-          sudo udevadm settle; sudo chmod 666 /dev/dri/*; ls -l /dev/dri; for r in /dev/dri/renderD*; do echo $r $(readlink -f /sys/class/drm/$(basename $r)/device/driver); export WLR_RENDER_DRM_DEVICE=$r; done
+          sudo udevadm settle; sudo chmod 666 /dev/dri/*; ls -l /dev/dri; for r in /sys/class/drm/card?; do echo $r $(readlink -f $r); case $(readlink -f $r) in *vgem*) export WLR_RENDER_DRM_DEVICE=/dev/dri/$(basename $r);; esac; done; echo using $WLR_RENDER_DRM_DEVICE
           M=$(nix build --inputs-from . --no-link --print-out-paths nixpkgs#mesa)
           export __EGL_VENDOR_LIBRARY_FILENAMES=$(find $M -name '50_mesa.json') LIBGL_DRIVERS_PATH=$M/lib/dri GBM_BACKENDS_PATH=$M/lib/gbm LD_LIBRARY_PATH=$M/lib
           echo "vendor file: $__EGL_VENDOR_LIBRARY_FILENAMES"
